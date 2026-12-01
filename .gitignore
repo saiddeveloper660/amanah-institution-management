@@ -1,0 +1,30 @@
+# Gradle / Android build output
+.gradle/
+**/build/
+.kotlin/
+local.properties
+*.iml
+.idea/
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local secrets and Firebase configuration
+.env
+.env.*
+!.env.example
+app/google-services.json
+**/google-services.json
+*.jks
+*.keystore
+debug.keystore
+my-upload-key.jks
+
+# IDE / OS
+*.swp
+*.tmp
+Thumbs.db
+
+# AI Studio temporary workspace and generated metadata
+.aistudio/

@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "InstitutionProfile": {
+      "title": "InstitutionProfile",
+      "description": "Madrasa, school, or college profile and global configuration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "logoUri": { "type": "string" },
+        "principalName": { "type": "string" },
+        "presidentName": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "bkashNumber": { "type": "string" },
+        "nagadNumber": { "type": "string" },
+        "bankName": { "type": "string" },
+        "bankAccount": { "type": "string" },
+        "establishedYear": { "type": "string" },
+        "motto": { "type": "string" },
+        "admissionStartDate": { "type": "string" },
+        "examStartDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student admission, boarding, fee, and status record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "address": { "type": "string" },
+        "age": { "type": "string" },
+        "dateOfBirth": { "type": "string" },
+        "familyPhone": { "type": "string" },
+        "previousStudy": { "type": "string" },
+        "previousInstitution": { "type": "string" },
+        "previousResult": { "type": "string" },
+        "admissionMarks": { "type": "integer" },
+        "boardingType": { "type": "string" },
+        "monthlyFee": { "type": "integer" },
+        "foodFee": { "type": "integer" },
+        "admissionFeePaid": { "type": "boolean" },
+        "oldStudent": { "type": "boolean" },
+        "departed": { "type": "boolean" },
+        "reAdmitted": { "type": "boolean" },
+        "examFeePaid": { "type": "boolean" },
+        "examFeeAmount": { "type": "integer" },
+        "category": { "type": "string" },
+        "className": { "type": "string" },
+        "admissionDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "category", "className", "createdAt", "updatedAt"]
+    },
+    "SubjectTemplate": {
+      "title": "SubjectTemplate",
+      "description": "Class-level reusable list of exam subjects.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string" },
+        "className": { "type": "string" },
+        "subjects": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "className", "subjects", "createdAt", "updatedAt"]
+    },
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Student exam result with subjects, marks, percentage, and rating.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "category": { "type": "string" },
+        "className": { "type": "string" },
+        "examName": { "type": "string" },
+        "subjectNames": { "type": "array" },
+        "subjectMarks": { "type": "array" },
+        "subjectFullMarks": { "type": "array" },
+        "totalMarks": { "type": "integer" },
+        "fullMarks": { "type": "integer" },
+        "percentage": { "type": "number" },
+        "ratingLabel": { "type": "string" },
+        "examDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentId", "studentName", "category", "className", "examName", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Weekly student attendance across 7 days.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "category": { "type": "string" },
+        "className": { "type": "string" },
+        "weekKey": { "type": "string" },
+        "daysStatus": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentId", "category", "className", "weekKey", "daysStatus", "createdAt", "updatedAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Teacher profile, qualification, NID, assigned class, and Hadiya.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "address": { "type": "string" },
+        "qualification": { "type": "string" },
+        "age": { "type": "string" },
+        "nidNumber": { "type": "string" },
+        "phone": { "type": "string" },
+        "assignedCategory": { "type": "string" },
+        "assignedClass": { "type": "string" },
+        "monthlyHadiya": { "type": "integer" },
+        "previousTeacher": { "type": "boolean" },
+        "joiningDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "createdAt", "updatedAt"]
+    },
+    "HadiyaRecord": {
+      "title": "HadiyaRecord",
+      "description": "Monthly teacher Hadiya payment, advance, and due ledger.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "monthLabel": { "type": "string" },
+        "monthlySalary": { "type": "integer" },
+        "paidAmount": { "type": "integer" },
+        "advanceAmount": { "type": "integer" },
+        "dueAmount": { "type": "integer" },
+        "note": { "type": "string" },
+        "paymentDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "teacherId", "teacherName", "monthLabel", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Institution expense ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "integer" },
+        "date": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "amount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/institution/{docId}": {
+      "schema": { "$ref": "#/entities/InstitutionProfile" },
+      "description": "Institution branding, leadership, and payment configuration."
+    },
+    "/users/{userId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "User-scoped student records."
+    },
+    "/users/{userId}/subjectTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/SubjectTemplate" },
+      "description": "Class-level reusable exam subject templates."
+    },
+    "/users/{userId}/results/{resultId}": {
+      "schema": { "$ref": "#/entities/ExamResult" },
+      "description": "Student exam results."
+    },
+    "/users/{userId}/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Weekly student attendance sheets."
+    },
+    "/users/{userId}/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Teacher profiles."
+    },
+    "/users/{userId}/hadiyaRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/HadiyaRecord" },
+      "description": "Teacher monthly Hadiya payment records."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Institution expenditure records."
+    }
+  }
+}

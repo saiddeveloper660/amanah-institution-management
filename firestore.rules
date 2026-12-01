@@ -1,0 +1,295 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidTimestampsCreate(data) {
+      return data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTimestampsUpdate(data, prev) {
+      return data.createdAt == prev.createdAt &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidInstitution(data, userId) {
+      return data.userId == userId &&
+             isStr(data.name, 1, 120) &&
+             isStr(data.logoUri, 0, 500) &&
+             isStr(data.principalName, 0, 100) &&
+             isStr(data.presidentName, 0, 100) &&
+             isStr(data.address, 0, 250) &&
+             isStr(data.phone, 0, 40) &&
+             isStr(data.email, 0, 120) &&
+             isStr(data.bkashNumber, 0, 40) &&
+             isStr(data.nagadNumber, 0, 40) &&
+             isStr(data.bankName, 0, 100) &&
+             isStr(data.bankAccount, 0, 80) &&
+             isStr(data.establishedYear, 0, 20) &&
+             isStr(data.motto, 0, 160) &&
+             isStr(data.admissionStartDate, 0, 30) &&
+             isStr(data.examStartDate, 0, 30);
+    }
+
+    function isValidStudent(data, userId) {
+      return data.userId == userId &&
+             isStr(data.name, 1, 120) &&
+             isStr(data.photoUri, 0, 500) &&
+             isStr(data.address, 0, 250) &&
+             isStr(data.age, 0, 20) &&
+             isStr(data.dateOfBirth, 0, 30) &&
+             isStr(data.familyPhone, 0, 40) &&
+             isStr(data.previousStudy, 0, 120) &&
+             isStr(data.previousInstitution, 0, 150) &&
+             isStr(data.previousResult, 0, 60) &&
+             data.admissionMarks is int && data.admissionMarks >= 0 && data.admissionMarks <= 1000 &&
+             isStr(data.boardingType, 0, 40) &&
+             data.monthlyFee is int && data.monthlyFee >= 0 && data.monthlyFee <= 1000000 &&
+             data.foodFee is int && data.foodFee >= 0 && data.foodFee <= 1000000 &&
+             data.admissionFeePaid is bool &&
+             data.oldStudent is bool &&
+             data.departed is bool &&
+             data.reAdmitted is bool &&
+             data.examFeePaid is bool &&
+             data.examFeeAmount is int && data.examFeeAmount >= 0 && data.examFeeAmount <= 1000000 &&
+             isStr(data.category, 1, 80) &&
+             isStr(data.className, 1, 80) &&
+             isStr(data.admissionDate, 0, 30);
+    }
+
+    function isValidSubjectTemplate(data, userId) {
+      return data.userId == userId &&
+             isStr(data.category, 1, 80) &&
+             isStr(data.className, 1, 80) &&
+             data.subjects is list && data.subjects.size() <= 20 &&
+             (data.subjects.size() == 0 || data.subjects[0] is string);
+    }
+
+    function isValidExamResult(data, userId) {
+      return data.userId == userId &&
+             isStr(data.studentId, 1, 128) &&
+             isStr(data.studentName, 1, 120) &&
+             isStr(data.category, 1, 80) &&
+             isStr(data.className, 1, 80) &&
+             isStr(data.examName, 1, 120) &&
+             data.subjectNames is list && data.subjectNames.size() <= 20 &&
+             (data.subjectNames.size() == 0 || data.subjectNames[0] is string) &&
+             data.subjectMarks is list && data.subjectMarks.size() <= 20 &&
+             (data.subjectMarks.size() == 0 || data.subjectMarks[0] is int) &&
+             data.subjectFullMarks is list && data.subjectFullMarks.size() <= 20 &&
+             (data.subjectFullMarks.size() == 0 || data.subjectFullMarks[0] is int) &&
+             data.totalMarks is int && data.totalMarks >= 0 && data.totalMarks <= 100000 &&
+             data.fullMarks is int && data.fullMarks >= 0 && data.fullMarks <= 100000 &&
+             data.percentage is number && data.percentage >= 0 && data.percentage <= 100 &&
+             isStr(data.ratingLabel, 0, 80) &&
+             isStr(data.examDate, 0, 30);
+    }
+
+    function isValidAttendance(data, userId) {
+      return data.userId == userId &&
+             isStr(data.studentId, 1, 128) &&
+             isStr(data.studentName, 0, 120) &&
+             isStr(data.category, 1, 80) &&
+             isStr(data.className, 1, 80) &&
+             isStr(data.weekKey, 1, 30) &&
+             data.daysStatus is list && data.daysStatus.size() == 7 &&
+             data.daysStatus[0] is string;
+    }
+
+    function isValidTeacher(data, userId) {
+      return data.userId == userId &&
+             isStr(data.name, 1, 120) &&
+             isStr(data.photoUri, 0, 500) &&
+             isStr(data.address, 0, 250) &&
+             isStr(data.qualification, 0, 150) &&
+             isStr(data.age, 0, 20) &&
+             isStr(data.nidNumber, 0, 50) &&
+             isStr(data.phone, 0, 40) &&
+             isStr(data.assignedCategory, 0, 80) &&
+             isStr(data.assignedClass, 0, 80) &&
+             data.monthlyHadiya is int && data.monthlyHadiya >= 0 && data.monthlyHadiya <= 10000000 &&
+             data.previousTeacher is bool &&
+             isStr(data.joiningDate, 0, 30);
+    }
+
+    function isValidHadiya(data, userId) {
+      return data.userId == userId &&
+             isStr(data.teacherId, 1, 128) &&
+             isStr(data.teacherName, 1, 120) &&
+             isStr(data.monthLabel, 1, 40) &&
+             data.monthlySalary is int && data.monthlySalary >= 0 && data.monthlySalary <= 10000000 &&
+             data.paidAmount is int && data.paidAmount >= 0 && data.paidAmount <= 10000000 &&
+             data.advanceAmount is int && data.advanceAmount >= 0 && data.advanceAmount <= 10000000 &&
+             data.dueAmount is int && data.dueAmount >= 0 && data.dueAmount <= 10000000 &&
+             isStr(data.note, 0, 250) &&
+             isStr(data.paymentDate, 0, 30);
+    }
+
+    function isValidExpense(data, userId) {
+      return data.userId == userId &&
+             isStr(data.title, 1, 150) &&
+             isStr(data.category, 1, 60) &&
+             data.amount is int && data.amount >= 0 && data.amount <= 100000000 &&
+             isStr(data.date, 0, 30) &&
+             isStr(data.note, 0, 250);
+    }
+
+    match /users/{userId} {
+      match /institution/{docId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow create: if isOwner(userId) && isValidId(docId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'logoUri', 'principalName', 'presidentName', 'address', 'phone', 'email', 'bkashNumber', 'nagadNumber', 'bankName', 'bankAccount', 'establishedYear', 'motto', 'admissionStartDate', 'examStartDate', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'logoUri', 'principalName', 'presidentName', 'address', 'phone', 'email', 'bkashNumber', 'nagadNumber', 'bankName', 'bankAccount', 'establishedYear', 'motto', 'admissionStartDate', 'examStartDate', 'createdAt', 'updatedAt']) &&
+                         isValidTimestampsCreate(incoming()) &&
+                         isValidInstitution(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(docId) &&
+                         isValidInstitution(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'logoUri', 'principalName', 'presidentName', 'address', 'phone', 'email', 'bkashNumber', 'nagadNumber', 'bankName', 'bankAccount', 'establishedYear', 'motto', 'admissionStartDate', 'examStartDate', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /students/{studentId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(studentId);
+        allow create: if isOwner(userId) && isValidId(studentId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'photoUri', 'address', 'age', 'dateOfBirth', 'familyPhone', 'previousStudy', 'previousInstitution', 'previousResult', 'admissionMarks', 'boardingType', 'monthlyFee', 'foodFee', 'admissionFeePaid', 'oldStudent', 'departed', 'reAdmitted', 'examFeePaid', 'examFeeAmount', 'category', 'className', 'admissionDate', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'photoUri', 'address', 'age', 'dateOfBirth', 'familyPhone', 'previousStudy', 'previousInstitution', 'previousResult', 'admissionMarks', 'boardingType', 'monthlyFee', 'foodFee', 'admissionFeePaid', 'oldStudent', 'departed', 'reAdmitted', 'examFeePaid', 'examFeeAmount', 'category', 'className', 'admissionDate', 'createdAt', 'updatedAt']) &&
+                         isValidTimestampsCreate(incoming()) &&
+                         isValidStudent(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(studentId) &&
+                         isValidStudent(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'photoUri', 'address', 'age', 'dateOfBirth', 'familyPhone', 'previousStudy', 'previousInstitution', 'previousResult', 'admissionMarks', 'boardingType', 'monthlyFee', 'foodFee', 'admissionFeePaid', 'oldStudent', 'departed', 'reAdmitted', 'examFeePaid', 'examFeeAmount', 'category', 'className', 'admissionDate', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(studentId);
+      }
+
+      match /subjectTemplates/{templateId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(templateId);
+        allow create: if isOwner(userId) && isValidId(templateId) &&
+                         incoming().keys().hasAll(['userId', 'category', 'className', 'subjects', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'category', 'className', 'subjects', 'createdAt', 'updatedAt']) &&
+                         isValidTimestampsCreate(incoming()) &&
+                         isValidSubjectTemplate(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(templateId) &&
+                         isValidSubjectTemplate(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['category', 'className', 'subjects', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(templateId);
+      }
+
+      match /results/{resultId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(resultId);
+        allow create: if isOwner(userId) && isValidId(resultId) &&
+                         incoming().keys().hasAll(['userId', 'studentId', 'studentName', 'category', 'className', 'examName', 'subjectNames', 'subjectMarks', 'subjectFullMarks', 'totalMarks', 'fullMarks', 'percentage', 'ratingLabel', 'examDate', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'studentId', 'studentName', 'category', 'className', 'examName', 'subjectNames', 'subjectMarks', 'subjectFullMarks', 'totalMarks', 'fullMarks', 'percentage', 'ratingLabel', 'examDate', 'createdAt', 'updatedAt']) &&
+                         isValidTimestampsCreate(incoming()) &&
+                         isValidExamResult(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(resultId) &&
+                         isValidExamResult(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['studentId', 'studentName', 'category', 'className', 'examName', 'subjectNames', 'subjectMarks', 'subjectFullMarks', 'totalMarks', 'fullMarks', 'percentage', 'ratingLabel', 'examDate', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(resultId);
+      }
+
+      match /attendance/{attendanceId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(attendanceId);
+        allow create: if isOwner(userId) && isValidId(attendanceId) &&
+                         incoming().keys().hasAll(['userId', 'studentId', 'studentName', 'category', 'className', 'weekKey', 'daysStatus', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'studentId', 'studentName', 'category', 'className', 'weekKey', 'daysStatus', 'createdAt', 'updatedAt']) &&
+                         isValidTimestampsCreate(incoming()) &&
+                         isValidAttendance(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(attendanceId) &&
+                         isValidAttendance(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['studentName', 'category', 'className', 'weekKey', 'daysStatus', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(attendanceId);
+      }
+
+      match /teachers/{teacherId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(teacherId);
+        allow create: if isOwner(userId) && isValidId(teacherId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'photoUri', 'address', 'qualification', 'age', 'nidNumber', 'phone', 'assignedCategory', 'assignedClass', 'monthlyHadiya', 'previousTeacher', 'joiningDate', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'photoUri', 'address', 'qualification', 'age', 'nidNumber', 'phone', 'assignedCategory', 'assignedClass', 'monthlyHadiya', 'previousTeacher', 'joiningDate', 'createdAt', 'updatedAt']) &&
+                         isValidTimestampsCreate(incoming()) &&
+                         isValidTeacher(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(teacherId) &&
+                         isValidTeacher(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'photoUri', 'address', 'qualification', 'age', 'nidNumber', 'phone', 'assignedCategory', 'assignedClass', 'monthlyHadiya', 'previousTeacher', 'joiningDate', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(teacherId);
+      }
+
+      match /hadiyaRecords/{recordId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow create: if isOwner(userId) && isValidId(recordId) &&
+                         incoming().keys().hasAll(['userId', 'teacherId', 'teacherName', 'monthLabel', 'monthlySalary', 'paidAmount', 'advanceAmount', 'dueAmount', 'note', 'paymentDate', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'teacherId', 'teacherName', 'monthLabel', 'monthlySalary', 'paidAmount', 'advanceAmount', 'dueAmount', 'note', 'paymentDate', 'createdAt', 'updatedAt']) &&
+                         isValidTimestampsCreate(incoming()) &&
+                         isValidHadiya(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(recordId) &&
+                         isValidHadiya(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['teacherId', 'teacherName', 'monthLabel', 'monthlySalary', 'paidAmount', 'advanceAmount', 'dueAmount', 'note', 'paymentDate', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+
+      match /expenses/{expenseId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(expenseId);
+        allow create: if isOwner(userId) && isValidId(expenseId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'amount', 'date', 'note', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'amount', 'date', 'note', 'createdAt', 'updatedAt']) &&
+                         isValidTimestampsCreate(incoming()) &&
+                         isValidExpense(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(expenseId) &&
+                         isValidExpense(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsUpdate(incoming(), existing()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'amount', 'date', 'note', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(expenseId);
+      }
+    }
+  }
+}
